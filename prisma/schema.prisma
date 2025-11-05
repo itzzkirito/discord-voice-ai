@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  discordId String   @unique
+  username  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  conversations Conversation[]
+  voiceSessions VoiceSession[]
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Json     // Array of message objects
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model VoiceSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guildId   String
+  channelId String
+  startedAt DateTime @default(now())
+  endedAt   DateTime?
+
+  @@index([userId])
+  @@index([guildId])
+}
+
+model CommandUsage {
+  id        String   @id @default(cuid())
+  userId    String
+  guildId   String
+  command   String
+  executedAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([guildId])
+  @@index([command])
+}
+
